@@ -1,0 +1,32 @@
+name: Generate Torrent for Release
+
+on:
+  release:
+    types: [published] # Triggers when a new release is public
+
+jobs:
+  build-torrent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Torrent Tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mktorrent
+
+      - name: Download Release Asset
+        run: |
+          # Replace with your logic to download or fetch the built asset
+          echo "Simulating large build artifact" > build-artifact.iso
+
+      - name: Create Torrent File
+        run: |
+          mktorrent -a "udp://tracker.opentrackr.org:1337/announce" -o release-asset.torrent build-artifact.iso
+
+      - name: Upload Torrent as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: torrent-file
+          path: release-asset.torrent
